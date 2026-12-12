@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';media-src 'self'"><meta name="referrer" content="no-referrer"><title>栖伴 · 软件功能演示 · 标注字幕版</title><style>*{box-sizing:border-box}html,body{margin:0;background:#eef0ed;color:#19332a;font:14px "Microsoft YaHei UI",sans-serif}main{max-width:1440px;margin:0 auto}video{display:block;width:100%;max-height:calc(100dvh - 109px);aspect-ratio:1.5;cursor:pointer}footer,nav{margin:0 14px;display:flex;align-items:center;gap:9px}footer{padding:8px 0}nav{justify-content:center;border-top:1px solid #d1dcd6;padding:8px 0;gap:4px}button,select{color:inherit;background:#fcfdfb;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;white-space:nowrap}button:hover,select:hover{background:#dce8df}nav button{background:none}nav button.on,#toggle{background:#275947;color:white}button:focus-visible,select:focus-visible{outline:2px solid #905419}input{min-width:36px;flex:1;accent-color:#295941;cursor:pointer}output{font:14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap} @media(max-width:775px){nav,footer{flex-wrap:wrap}video{max-height:calc(100dvh - 210px)}}</style><main><video muted autoplay playsinline aria-label="栖伴 Windows 操作演示，带位置标注与中文字幕" src="./qiban-demo.mp4"></video><footer><button id="toggle">播放</button><button id="back">退回 5 秒</button><input type="range" min="0" value="0" max="90.65" step="0.01" aria-label="进度"><output>0:00 / 1:30</output><select id="step" aria-label="跳到步骤"><option value="0">0:00　挑选伙伴</option><option value="7.05">0:07　更换场景</option><option value="10.95">0:10　互动与成长</option><option value="15.65">0:15　回看陪伴记录</option><option value="20.1">0:20　去角落坐好</option><option value="23.8">0:23　恢复陪伴</option><option value="26.55">0:26　临时收起</option><option value="31.5">0:31　快速查找</option><option value="35.7">0:35　设置提醒</option><option value="40.8">0:40　预览喝水提醒</option><option value="45.25">0:45　调整陪伴偏好</option><option value="51.35">0:51　查找本地备份</option><option value="54.2">0:54　定制自己的伙伴</option><option value="62.1">1:02　选择动作与习惯</option><option value="69.3">1:09　核对定制需求</option><option value="74.1">1:14　收到角色包</option><option value="78.3">1:18　先预览再安装</option><option value="84.15">1:24　切换到绵绵</option></select><select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select><button id="full">全屏</button></footer><nav><button data-start="0">选择伙伴</button><button data-start="10.95">成长记录</button><button data-start="20.1">安静陪伴</button><button data-start="31.5">健康提醒</button><button data-start="45.25">偏好与备份</button><button data-start="54.2">填写定制需求</button><button data-start="74.1">安装角色包</button></nav></main><script>const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');(function wire(){
+ const q=s=>document.querySelector(s),v=q('video'),sel=q('#step'),r=q('input'),toggle=q('#toggle'),chapters=[...document.querySelectorAll('nav button')];
+ const play=()=>v.play().catch(()=>toggle.textContent='播放');
+ const go=n=>{v.currentTime=+n+.01;play()};
+ const skip=n=>v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+n));
+ q('#speed').onchange=e=>v.playbackRate=+e.currentTarget.value;
+ q('#back').onclick=()=>skip(-5);
+ sel.onchange=()=>{go(sel.value);sel.blur()};
+ chapters.forEach(b=>b.onclick=()=>go(b.dataset.start));
+ v.onplay=()=>toggle.textContent='暂停';v.onpause=()=>toggle.textContent='播放';v.onended=()=>toggle.textContent='重播';
+ toggle.onclick=v.onclick=()=>v.paused?play():v.pause();
+ v.ontimeupdate=()=>{
+  const t=v.currentTime;
+  r.value=t;q('output').textContent=time(t)+' / '+time(r.max);
+  if(document.activeElement!==sel)sel.selectedIndex=[...sel.options].filter(o=>+o.value<=t).length-1;
+  const current=chapters.filter(b=>+b.dataset.start<=t).at(-1);
+  chapters.forEach(b=>b.classList.toggle('on',b===current));
+ };
+ r.oninput=()=>v.currentTime=+r.value;
+ q('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+ document.onfullscreenchange=()=>q('#full').textContent=document.fullscreenElement?'退出全屏':'全屏';
+ document.onkeydown=e=>{
+  if(e.target!==document.body&&e.target!==v)return;
+  if(e.code==='Space'){e.preventDefault();toggle.click()}
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();skip(e.code==='ArrowLeft'?-5:5)}
+ };
+ play();
+})();</script></html>
